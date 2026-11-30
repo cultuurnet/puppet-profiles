@@ -199,11 +199,14 @@ describe 'profiles::apache::vhost::basic' do
                                         ],
                 'auth_oidc'          => true,
                 'oidc_settings'      => {
-                                          'ProviderMetadataURL' => 'https://openid.example.com/.well-known/openid-configuration',
-                                          'ClientID'            => 'abc123',
-                                          'ClientSecret'        => 'def456',
-                                          'RedirectURI'         => 'https://myvhost.example.com/redirect_uri',
-                                          'CryptoPassphrase'    => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z'
+                                          'ProviderMetadataURL'      => 'https://openid.example.com/.well-known/openid-configuration',
+                                          'ClientID'                 => 'abc123',
+                                          'ClientSecret'             => 'def456',
+                                          'RedirectURI'              => 'https://myvhost.example.com/redirect_uri',
+                                          'CryptoPassphrase'         => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z',
+                                          'SessionInactivityTimeout' => 43200,
+                                          'SessionMaxDuration'       => 43200
+
                                         },
                 'directories'        => [
                                           {
@@ -246,12 +249,14 @@ describe 'profiles::apache::vhost::basic' do
 
                 it { is_expected.to contain_apache__vhost('myvhost.example.com_443').with(
                   'oidc_settings' => {
-                                       'ProviderMetadataURL' => 'https://openid.example.com/.well-known/openid-configuration',
-                                       'ClientID'            => 'abc123',
-                                       'ClientSecret'        => 'def456',
-                                       'RedirectURI'         => 'https://myvhost.example.com/redirect_uri',
-                                       'CryptoPassphrase'    => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z',
-                                       'XForwardedHeaders'   => 'X-Forwarded-Host X-Forwarded-Port X-Forwarded-Proto'
+                                       'ProviderMetadataURL'      => 'https://openid.example.com/.well-known/openid-configuration',
+                                       'ClientID'                 => 'abc123',
+                                       'ClientSecret'             => 'def456',
+                                       'RedirectURI'              => 'https://myvhost.example.com/redirect_uri',
+                                       'CryptoPassphrase'         => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z',
+                                       'XForwardedHeaders'        => 'X-Forwarded-Host X-Forwarded-Port X-Forwarded-Proto',
+                                       'SessionInactivityTimeout' => 43200,
+                                       'SessionMaxDuration'       => 43200
                                      }
                 )}
               end

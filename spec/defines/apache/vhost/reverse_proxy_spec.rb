@@ -119,11 +119,13 @@ describe 'profiles::apache::vhost::reverse_proxy' do
                                              'require'   => 'valid-user'
                                            }],
                 'oidc_settings'         => {
-                                             'ProviderMetadataURL' => 'https://openid.example.com/.well-known/openid-configuration',
-                                             'ClientID'            => 'abc123',
-                                             'ClientSecret'        => 'def456',
-                                             'RedirectURI'         => 'https://leonardo.example.com/redirect_uri',
-                                             'CryptoPassphrase'    => 'KdDVieWrkpzbnYy5wnoCKH8HME2mcMz4'
+                                             'ProviderMetadataURL'      => 'https://openid.example.com/.well-known/openid-configuration',
+                                             'ClientID'                 => 'abc123',
+                                             'ClientSecret'             => 'def456',
+                                             'RedirectURI'              => 'https://leonardo.example.com/redirect_uri',
+                                             'CryptoPassphrase'         => 'KdDVieWrkpzbnYy5wnoCKH8HME2mcMz4',
+                                             'SessionInactivityTimeout' => 43200,
+-                                            'SessionMaxDuration'       => 43200
                                            },
                 'setenvif'              => [
                                              'X-Forwarded-Proto "https" HTTPS=on',
@@ -328,11 +330,13 @@ describe 'profiles::apache::vhost::reverse_proxy' do
                                              'require'   => 'valid-user'
                                            }],
                 'oidc_settings'         => {
-                                             'ProviderMetadataURL' => 'https://openid.example.com/.well-known/openid-configuration',
-                                             'ClientID'            => 'abc123',
-                                             'ClientSecret'        => 'def456',
-                                             'RedirectURI'         => 'https://raphael.example.com/redirect_uri',
-                                             'CryptoPassphrase'    => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z'
+                                             'ProviderMetadataURL'      => 'https://openid.example.com/.well-known/openid-configuration',
+                                             'ClientID'                 => 'abc123',
+                                             'ClientSecret'             => 'def456',
+                                             'RedirectURI'              => 'https://raphael.example.com/redirect_uri',
+                                             'CryptoPassphrase'         => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z',
+                                             'SessionInactivityTimeout' => 43200,
+                                             'SessionMaxDuration'       => 43200
                                            },
                 'ssl'                   => false,
                 'ssl_proxyengine'       => true,
@@ -369,12 +373,14 @@ describe 'profiles::apache::vhost::reverse_proxy' do
 
                 it { is_expected.to contain_apache__vhost('raphael.example.com_80').with(
                   'oidc_settings' => {
-                                       'ProviderMetadataURL' => 'https://openid.example.com/.well-known/openid-configuration',
-                                       'ClientID'            => 'abc123',
-                                       'ClientSecret'        => 'def456',
-                                       'RedirectURI'         => 'https://raphael.example.com/redirect_uri',
-                                       'CryptoPassphrase'    => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z',
-                                       'XForwardedHeaders'   => 'X-Forwarded-Host X-Forwarded-Port X-Forwarded-Proto'
+                                       'ProviderMetadataURL'      => 'https://openid.example.com/.well-known/openid-configuration',
+                                       'ClientID'                 => 'abc123',
+                                       'ClientSecret'             => 'def456',
+                                       'RedirectURI'              => 'https://raphael.example.com/redirect_uri',
+                                       'CryptoPassphrase'         => 'OpB7siHiRe9yJjnSOgEoY0ULL9ute75z',
+                                       'XForwardedHeaders'        => 'X-Forwarded-Host X-Forwarded-Port X-Forwarded-Proto',
+                                       'SessionInactivityTimeout' => 43200,
+                                       'SessionMaxDuration'       => 43200
                                      }
                 )}
               end
