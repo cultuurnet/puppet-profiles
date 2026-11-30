@@ -107,7 +107,7 @@ class profiles::docker (
     plugin  => 'regex',
     options => {
                  'Plugin'         => '^df$',
-                 'PluginInstance' => '^(data-docker-tmp|var-lib-docker-tmp|run-docker).*'
+                 'PluginInstance' => '^(data-docker-tmp|var-lib-docker-tmp|var-lib-containerd-tmp|run-docker).*'
                }
   }
 
