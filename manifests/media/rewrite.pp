@@ -12,7 +12,7 @@ define profiles::media::rewrite (
   # mark64 (base64url) avoids escaping the watermark url inside the rewrite rule
   $ai_watermark_parameters = $ai_watermark ? {
     undef   => '',
-    default => "mark64=${regsubst(base64('encode', $ai_watermark, 'urlsafe'), '=+$', '')}&mark-w=50&mark-h=56&mark-x=15&mark-y=9&mark-fit=clip&"
+    default => "mark64=${regsubst(base64('encode', $ai_watermark, 'urlsafe'), '=+$', '')}&mark-w=25&mark-h=28&mark-x=7&mark-y=4&mark-fit=clip&"
   }
 
   realize Group['www-data']
