@@ -46,7 +46,7 @@ describe 'profiles::media::rewrite' do
               {
                 'comment'      => 'Remove the AI generated marker from the file name, the stored file has no marker, and add the AI watermark',
                 'rewrite_cond' => '%{ENV:IMGIX_REQUEST_URI} ^(.*)\.ai\.([^./]+)$',
-                'rewrite_rule' => '^ - [E=IMGIX_REQUEST_URI:%1.%2,E=WATERMARK:mark64=aHR0cHM6Ly9pbWFnZXMuaW1naXgubmV0L2FpLWxvZ28ucG5n&mark-w=50&mark-h=56&mark-x=15&mark-y=9&mark-fit=clip&]'
+                'rewrite_rule' => '^ - [E=IMGIX_REQUEST_URI:%1.%2,E=WATERMARK:mark64=aHR0cHM6Ly9pbWFnZXMuaW1naXgubmV0L2FpLWxvZ28ucG5n&mark-w=25&mark-h=28&mark-x=7&mark-y=4&mark-fit=clip&]'
               }
             )
           ) }
