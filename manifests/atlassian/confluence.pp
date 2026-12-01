@@ -14,6 +14,7 @@ class profiles::atlassian::confluence (
   String                     $initial_heap_size = '1024m',
   String                     $maximum_heap_size = '1024m',
   Boolean                    $cleanup_old_versions = false,
+  Boolean                    $manage_service    = true,
   Integer[0]                 $versions_to_keep  = 1
 ) inherits ::profiles {
 
@@ -100,7 +101,7 @@ class profiles::atlassian::confluence (
     jvm_xms                 => $initial_heap_size,
     jvm_xmx                 => $maximum_heap_size,
     java_opts               => $java_opts,
-    manage_service          => true,
+    manage_service          => $manage_service,
     tomcat_proxy            => {
                                  proxyName => $servername,
                                  proxyPort => '443',

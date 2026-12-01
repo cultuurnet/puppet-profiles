@@ -48,6 +48,17 @@ describe 'profiles::atlassian::confluence' do
         it { is_expected.to contain_file("/home/confluence/upmconfig/truststore/#{certificate}").that_requires('File[/home/confluence/upmconfig/truststore]') }
       end
 
+      it { is_expected.to contain_service('confluence').with(
+        'ensure' => 'running',
+        'enable' => true
+      ) }
+
+      context 'with manage_service => false' do
+        let(:params) { super().merge('manage_service' => false) }
+
+        it { is_expected.not_to contain_service('confluence') }
+      end
+
       context 'with cleanup_old_versions disabled (default)' do
         let(:facts) { facts.merge('confluence_installed_versions' => ['atlassian-confluence-9.2.1', 'atlassian-confluence-9.1.0']) }
 
