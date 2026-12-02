@@ -23,7 +23,7 @@ class profiles::uitdatabank::search_api (
 
     if $data_migration {
       class { 'profiles::uitdatabank::search_api::data_migration':
-        subscribe => [Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::search_api::deployment', Class['profiles::uitdatabank::openaddress_data::deployment']]
+        subscribe => [Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::search_api::deployment'], Class['profiles::uitdatabank::openaddress_data::deployment']]
       }
     }
   }
