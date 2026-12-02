@@ -355,6 +355,12 @@ class profiles::apt::repositories {
     repos    => 'main'
   }
 
+  @apt::source { 'uitdatabank-openaddress-data':
+    location => "https://apt.publiq.be/uitdatabank-openaddress-data-${environment}",
+    release  => $codename,
+    repos    => 'main'
+  }
+
   @apt::source { 'uitdatabank-frontend':
     location => "https://apt.publiq.be/uitdatabank-frontend-${environment}",
     release  => $codename,
