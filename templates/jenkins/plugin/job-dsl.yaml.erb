@@ -38,9 +38,7 @@ jobs:<%- if @configuration['pipelines'].empty? -%> []
                       githubPush()
                     <%- end -%>
                     <%- if pipeline['schedule'] -%>
-                      <%- pipeline['schedule'].strip.each_line do |line| -%>
-                      <%= line -%>
-                      <%- end %>
+                      cron { spec("<%= pipeline['schedule'] %>") }
                     <%- end -%>
                   }
               }
