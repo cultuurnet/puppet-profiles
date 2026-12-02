@@ -40,6 +40,13 @@ jobs:<%- if @configuration['pipelines'].empty? -%> []
                     <%- if pipeline['schedule'] -%>
                       cron { spec("<%= pipeline['schedule'] %>") }
                     <%- end -%>
+                    <%- if pipeline['parameterized_schedule'] -%>
+                      parameterizedCron { parameterizedSpecification('''
+                        <%- pipeline['parameterized_schedule'].strip.each_line do |line| -%>
+                          <%= line %>
+                        <%- end -%>
+                      ''') }
+                    <%- end -%>
                   }
               }
               buildDiscarder {
