@@ -59,6 +59,7 @@ describe 'profiles::uitdatabank::search_api' do
           ) }
 
           it { is_expected.to contain_class('profiles::uitdatabank::geojson_data::deployment') }
+          it { is_expected.to contain_class('profiles::uitdatabank::openaddress_data::deployment') }
 
           it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').with(
             'type' => 'instance'
@@ -71,6 +72,7 @@ describe 'profiles::uitdatabank::search_api' do
           it { is_expected.not_to contain_class('profiles::uitdatabank::search_api::data_migration') }
 
           it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').that_requires('Class[profiles::uitdatabank::geojson_data::deployment]') }
+          it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').that_requires('Class[profiles::uitdatabank::openaddress_data::deployment]') }
           it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').that_requires('Class[profiles::elasticsearch]') }
           it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').that_requires('Class[profiles::redis]') }
         end
@@ -203,6 +205,7 @@ describe 'profiles::uitdatabank::search_api' do
 
             it { is_expected.to contain_class('profiles::uitdatabank::search_api::data_migration').that_subscribes_to('Class[profiles::uitdatabank::search_api::deployment]') }
             it { is_expected.to contain_class('profiles::uitdatabank::search_api::data_migration').that_subscribes_to('Class[profiles::uitdatabank::geojson_data::deployment]') }
+            it { is_expected.to contain_class('profiles::uitdatabank::search_api::data_migration').that_subscribes_to('Class[profiles::uitdatabank::openaddress_data::deployment]') }
           end
         end
       end

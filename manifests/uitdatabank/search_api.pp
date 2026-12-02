@@ -14,15 +14,16 @@ class profiles::uitdatabank::search_api (
 
   if $deployment {
     include profiles::uitdatabank::geojson_data::deployment
+    include profiles::uitdatabank::openaddress_data::deployment
 
     class { 'profiles::uitdatabank::search_api::deployment':
       type    => $type,
-      require => [Class['profiles::redis'], Class['profiles::elasticsearch'], Class['profiles::uitdatabank::geojson_data::deployment']]
+      require => [Class['profiles::redis'], Class['profiles::elasticsearch'], Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::openaddress_data::deployment']]
     }
 
     if $data_migration {
       class { 'profiles::uitdatabank::search_api::data_migration':
-        subscribe => [Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::search_api::deployment']]
+        subscribe => [Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::search_api::deployment', Class['profiles::uitdatabank::openaddress_data::deployment']]
       }
     }
   }
