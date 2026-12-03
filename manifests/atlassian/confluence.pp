@@ -153,7 +153,7 @@ class profiles::atlassian::confluence (
     $vault_token = lookup('vault:atlassian/vault_token')
     $vault_url   = lookup('data::vault::url')
 
-    @@profiles::vault::renew_token { "profiles::atlassian::confluence ${environment}":
+    @@profiles::vault::renew_token { "profiles::atlassian::confluence ${environment} ${trusted['certname']}":
       token_value => $vault_token['token']
     }
 

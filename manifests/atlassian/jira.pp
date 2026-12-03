@@ -80,7 +80,7 @@ class profiles::atlassian::jira (
     $vault_token = lookup('vault:atlassian/vault_token')
     $vault_url   = lookup('data::vault::url')
 
-    @@profiles::vault::renew_token { "profiles::atlassian::jira ${environment}":
+    @@profiles::vault::renew_token { "profiles::atlassian::jira ${environment} ${trusted['certname']}":
       token_value => $vault_token['token']
     }
 
