@@ -57,3 +57,6 @@ vault:uit/mail-subscriptions: {}
 vault:uit/api: {}
 vault:uit/cms: {}
 vault:uit/frontend: {}
+
+vault:atlassian/vault_token:
+  token: 'my_vault_token'
