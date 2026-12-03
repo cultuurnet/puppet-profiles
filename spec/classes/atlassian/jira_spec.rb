@@ -56,6 +56,18 @@ describe 'profiles::atlassian::jira' do
           it { is_expected.not_to contain_file('/opt/jira/atlassian-jira-software-10.3.7-standalone').with('ensure' => 'absent') }
         end
       end
+
+      context 'with vault_enabled set to true' do
+        let(:node) { 'atlassian.example.com' }
+        let(:hiera_config) { 'spec/support/hiera/common.yaml' }
+        let(:params) { super().merge('vault_enabled' => true) }
+
+        it { is_expected.to compile.with_all_deps }
+
+        it { expect(exported_resources).to contain_profiles__vault__renew_token('profiles::atlassian::jira rp_env atlassian.example.com').with(
+          'token_value' => 'my_vault_token'
+        ) }
+      end
     end
   end
 end
