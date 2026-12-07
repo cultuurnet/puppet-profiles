@@ -41,7 +41,7 @@ define profiles::media::rewrite (
       {
         'comment'      => 'Transform parameter width',
         'rewrite_cond' => '%{QUERY_STRING} (?:^|&)width=([^&]+)',
-        'rewrite_rule' => '^ - [E=WIDTH:w=%1&,E=CROP:fit=fill&,E=BGCOLOR:bg=FFFFFF&]'
+        'rewrite_rule' => '^ - [E=WIDTH:w=%1&,E=DEFAULT_FIT:fit=fill&,E=BGCOLOR:bg=FFFFFF&]'
       },
       {
         'comment'      => 'Transform parameter maxwidth',
@@ -51,7 +51,7 @@ define profiles::media::rewrite (
       {
         'comment'      => 'Transform parameter height',
         'rewrite_cond' => '%{QUERY_STRING} (?:^|&)height=([^&]+)',
-        'rewrite_rule' => '^ - [E=HEIGHT:h=%1&,E=CROP:fit=fill&,E=BGCOLOR:bg=FFFFFF&]'
+        'rewrite_rule' => '^ - [E=HEIGHT:h=%1&,E=DEFAULT_FIT:fit=fill&,E=BGCOLOR:bg=FFFFFF&]'
       },
       {
         'comment'      => 'Transform parameter maxheight',
@@ -61,7 +61,7 @@ define profiles::media::rewrite (
       {
         'comment'      => 'Transform parameter crop=auto',
         'rewrite_cond' => '%{QUERY_STRING} (?:^|&)crop=auto(?:&|$)',
-        'rewrite_rule' => '^ - [E=CROP:fit=crop&crop=entropy&,E=BGCOLOR:]'
+        'rewrite_rule' => '^ - [E=DEFAULT_FIT:fit=crop&,E=CROP:crop=entropy&,E=BGCOLOR:]'
       },
       {
         'comment'      => 'Transform parameter crop=(<x1>,<y1>,<x2>,<y2>)',
@@ -71,7 +71,7 @@ define profiles::media::rewrite (
       {
         'comment'      => 'Transform parameter crop=*',
         'rewrite_cond' => '%{QUERY_STRING} (?:^|&)crop=([^&]+)(?:&|$)',
-        'rewrite_rule' => '^ - [E=CROP:fit=crop&crop=%1&,E=BGCOLOR:]'
+        'rewrite_rule' => '^ - [E=DEFAULT_FIT:fit=crop&,E=CROP:crop=%1&,E=BGCOLOR:]'
       },
       {
         'comment'      => 'Transform parameter format',
@@ -114,8 +114,13 @@ define profiles::media::rewrite (
         'rewrite_rule' => '^ - [E=FIT:fit=scale&]'
       },
       {
+        'comment'      => 'Use the explicit Imgix fit mode in place of inferred modes',
+        'rewrite_cond' => '%{QUERY_STRING} (?:^|&)fit=([^&]+)',
+        'rewrite_rule' => '^ - [E=DEFAULT_FIT:,E=FIT:fit=%1&]'
+      },
+      {
         'comment'      => 'Create forwarding rule to image service',
-        'rewrite_rule' => "^/(.*)$ ${forwardingurl}%{ENV:IMGIX_REQUEST_URI}?auto=compress&auto=format&%{ENV:WIDTH}%{ENV:HEIGHT}%{ENV:CROP}%{ENV:RECT}%{ENV:FORMAT}%{ENV:FLIP}%{ENV:ROTATE}%{ENV:PAD}%{ENV:FIT}%{ENV:BGCOLOR}%{ENV:WATERMARK} [R=301,L]"
+        'rewrite_rule' => "^/(.*)$ ${forwardingurl}%{ENV:IMGIX_REQUEST_URI}?auto=compress&auto=format&%{ENV:WIDTH}%{ENV:HEIGHT}%{ENV:DEFAULT_FIT}%{ENV:CROP}%{ENV:RECT}%{ENV:FORMAT}%{ENV:FLIP}%{ENV:ROTATE}%{ENV:PAD}%{ENV:FIT}%{ENV:BGCOLOR}%{ENV:WATERMARK} [R=301,L]"
       }
     ]
   }

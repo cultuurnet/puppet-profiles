@@ -26,8 +26,13 @@ describe 'profiles::media::rewrite' do
                 'rewrite_rule' => '^ - [E=IMGIX_REQUEST_URI:%1.%2,E=WATERMARK:]'
               },
               {
+                'comment'      => 'Use the explicit Imgix fit mode in place of inferred modes',
+                'rewrite_cond' => '%{QUERY_STRING} (?:^|&)fit=([^&]+)',
+                'rewrite_rule' => '^ - [E=DEFAULT_FIT:,E=FIT:fit=%1&]'
+              },
+              {
                 'comment'      => 'Create forwarding rule to image service',
-                'rewrite_rule' => '^/(.*)$ https://images.imgix.net%{ENV:IMGIX_REQUEST_URI}?auto=compress&auto=format&%{ENV:WIDTH}%{ENV:HEIGHT}%{ENV:CROP}%{ENV:RECT}%{ENV:FORMAT}%{ENV:FLIP}%{ENV:ROTATE}%{ENV:PAD}%{ENV:FIT}%{ENV:BGCOLOR}%{ENV:WATERMARK} [R=301,L]'
+                'rewrite_rule' => '^/(.*)$ https://images.imgix.net%{ENV:IMGIX_REQUEST_URI}?auto=compress&auto=format&%{ENV:WIDTH}%{ENV:HEIGHT}%{ENV:DEFAULT_FIT}%{ENV:CROP}%{ENV:RECT}%{ENV:FORMAT}%{ENV:FLIP}%{ENV:ROTATE}%{ENV:PAD}%{ENV:FIT}%{ENV:BGCOLOR}%{ENV:WATERMARK} [R=301,L]'
               }
             )
           ) }
