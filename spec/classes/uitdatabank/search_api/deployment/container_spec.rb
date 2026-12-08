@@ -19,16 +19,14 @@ describe 'profiles::uitdatabank::search_api::deployment::container' do
             it { is_expected.to compile.with_all_deps }
 
             it { is_expected.to contain_class('profiles::docker') }
-            it { is_expected.to contain_class('profiles::uitdatabank::openaddress_data::deployment') }
 
             it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment::container').with(
-              'ecr_registry'                      => 'registry.example.com',
-              'ecr_repository'                    => 'uitdatabank/search-api',
-              'image_tag'                         => '2026.10.07.000000',
-              'default_queries'                   => false,
-              'api_keys_matched_to_client_ids'    => false,
-              'cli_worker_count'                  => 1,
-              'index_openaddress_timeout_seconds' => 3600
+              'ecr_registry'                   => 'registry.example.com',
+              'ecr_repository'                 => 'uitdatabank/search-api',
+              'image_tag'                      => '2026.10.07.000000',
+              'default_queries'                => false,
+              'api_keys_matched_to_client_ids' => false,
+              'cli_worker_count'               => 1
             ) }
 
             it { is_expected.to contain_file('uitdatabank-search-api-docker-compose').with(
@@ -99,12 +97,6 @@ describe 'profiles::uitdatabank::search_api::deployment::container' do
               'minute'      => '0'
             ) }
 
-            it { is_expected.to contain_exec('uitdatabank-search-api-index-openaddress').with(
-              'command'     => '/usr/bin/docker compose -f /etc/uitdatabank-search-api/docker-compose.yml exec -T search-api php bin/app.php location-suggestions:index-openaddress',
-              'timeout'     => 3600,
-              'refreshonly' => true
-            ) }
-
             it { is_expected.to contain_docker_compose('uitdatabank-search-api').with(
               'ensure'        => 'present',
               'compose_files' => ['/etc/uitdatabank-search-api/docker-compose.yml'],
@@ -126,21 +118,18 @@ describe 'profiles::uitdatabank::search_api::deployment::container' do
             it { is_expected.to contain_exec('uitdatabank-search-api-nginx-reload').that_requires('Docker_compose[uitdatabank-search-api]') }
             it { is_expected.to contain_file('uitdatabank-search-api-docker-compose').that_notifies('Docker_compose[uitdatabank-search-api]') }
             it { is_expected.to contain_cron('uitdatabank-search-api-reindex-permanent').that_requires('Docker_compose[uitdatabank-search-api]') }
-            it { is_expected.to contain_exec('uitdatabank-search-api-index-openaddress').that_subscribes_to('Class[profiles::uitdatabank::openaddress_data::deployment]') }
-            it { is_expected.to contain_exec('uitdatabank-search-api-index-openaddress').that_requires('Docker_compose[uitdatabank-search-api]') }
           end
         end
       end
 
-      context 'with ecr_registry => myregistry.example.com, ecr_repository => uitdatabank-search-api, image_tag => foo, default_queries => true, api_keys_matched_to_client_ids => true, cli_worker_count => 4 and index_openaddress_timeout_seconds => 7200' do
+      context 'with ecr_registry => myregistry.example.com, ecr_repository => uitdatabank-search-api, image_tag => foo, default_queries => true, api_keys_matched_to_client_ids => true and cli_worker_count => 4' do
         let(:params) { {
-          'ecr_registry'                      => 'myregistry.example.com',
-          'ecr_repository'                    => 'uitdatabank-search-api',
-          'image_tag'                         => 'foo',
-          'default_queries'                   => true,
-          'api_keys_matched_to_client_ids'    => true,
-          'cli_worker_count'                  => 4,
-          'index_openaddress_timeout_seconds' => 7200
+          'ecr_registry'                   => 'myregistry.example.com',
+          'ecr_repository'                 => 'uitdatabank-search-api',
+          'image_tag'                      => 'foo',
+          'default_queries'                => true,
+          'api_keys_matched_to_client_ids' => true,
+          'cli_worker_count'               => 4
         } }
 
         context 'in the testing environment' do
@@ -154,8 +143,6 @@ describe 'profiles::uitdatabank::search_api::deployment::container' do
             it { expect(content['x-search-service']['volumes']).to include('/etc/uitdatabank-search-api/default_queries.php:/var/www/html/default_queries.php:ro') }
             it { expect(content['services']['search-consume-udb3-cli']['scale']).to eq(4) }
           end
-
-          it { is_expected.to contain_exec('uitdatabank-search-api-index-openaddress').with_timeout(7200) }
         end
       end
 

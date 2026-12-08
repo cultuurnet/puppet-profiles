@@ -21,6 +21,17 @@ class profiles::uitdatabank::search_api (
       require => [Class['profiles::redis'], Class['profiles::elasticsearch'], Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::openaddress_data::deployment']]
     }
 
+    # New data (the package) always rebuilds the address index, a new search API image
+    # only when its mapping changed. Each trigger refreshes its own exec.
+    if $type == 'container' {
+      class { 'profiles::uitdatabank::openaddress_data::index':
+        require => Class['profiles::uitdatabank::search_api::deployment::container']
+      }
+
+      Class['profiles::uitdatabank::openaddress_data::deployment'] ~> Exec['uitdatabank-openaddress-data-index']
+      Class['profiles::uitdatabank::search_api::deployment::container'] ~> Exec['uitdatabank-openaddress-data-index-if-schema-changed']
+    }
+
     if $data_migration {
       class { 'profiles::uitdatabank::search_api::data_migration':
         subscribe => [Class['profiles::uitdatabank::geojson_data::deployment'], Class['profiles::uitdatabank::search_api::deployment'], Class['profiles::uitdatabank::openaddress_data::deployment']]
