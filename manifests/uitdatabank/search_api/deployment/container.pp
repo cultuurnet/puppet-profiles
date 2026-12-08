@@ -1,17 +1,15 @@
 class profiles::uitdatabank::search_api::deployment::container (
   String           $ecr_registry,
-  String           $ecr_repository                    = 'uitdatabank/search-api',
-  String           $image_tag                         = ecr_docker_image_version_tag("${ecr_registry}/${ecr_repository}", $environment),
-  Boolean          $default_queries                   = false,
-  Boolean          $api_keys_matched_to_client_ids    = false,
-  Integer[1]       $cli_worker_count                  = 1,
-  Integer          $index_openaddress_timeout_seconds = 3600
+  String           $ecr_repository                 = 'uitdatabank/search-api',
+  String           $image_tag                      = ecr_docker_image_version_tag("${ecr_registry}/${ecr_repository}", $environment),
+  Boolean          $default_queries                = false,
+  Boolean          $api_keys_matched_to_client_ids = false,
+  Integer[1]       $cli_worker_count               = 1
 ) inherits ::profiles {
 
   $config_dir = '/etc/uitdatabank-search-api'
 
   include profiles::docker
-  include profiles::uitdatabank::openaddress_data::deployment
 
   file { 'uitdatabank-search-api-docker-compose':
     ensure  => 'file',
@@ -71,16 +69,6 @@ class profiles::uitdatabank::search_api::deployment::container (
     environment => ['MAILTO=infra+cron@publiq.be'],
     hour        => '0',
     minute      => '0',
-    require     => Docker_compose['uitdatabank-search-api'],
-  }
-
-  # A new OpenAddress data package (weekly) rebuilds the location suggestions
-  # address index. On failure the alias stays on the current index.
-  exec { 'uitdatabank-search-api-index-openaddress':
-    command     => "/usr/bin/docker compose -f ${config_dir}/docker-compose.yml exec -T search-api php bin/app.php location-suggestions:index-openaddress",
-    timeout     => $index_openaddress_timeout_seconds,
-    refreshonly => true,
-    subscribe   => Class['profiles::uitdatabank::openaddress_data::deployment'],
     require     => Docker_compose['uitdatabank-search-api'],
   }
 }

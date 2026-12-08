@@ -70,6 +70,7 @@ describe 'profiles::uitdatabank::search_api' do
           ) }
 
           it { is_expected.not_to contain_class('profiles::uitdatabank::search_api::data_migration') }
+          it { is_expected.not_to contain_class('profiles::uitdatabank::openaddress_data::index') }
 
           it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').that_requires('Class[profiles::uitdatabank::geojson_data::deployment]') }
           it { is_expected.to contain_class('profiles::uitdatabank::search_api::deployment').that_requires('Class[profiles::uitdatabank::openaddress_data::deployment]') }
@@ -206,6 +207,12 @@ describe 'profiles::uitdatabank::search_api' do
             it { is_expected.to contain_class('profiles::uitdatabank::search_api::data_migration').that_subscribes_to('Class[profiles::uitdatabank::search_api::deployment]') }
             it { is_expected.to contain_class('profiles::uitdatabank::search_api::data_migration').that_subscribes_to('Class[profiles::uitdatabank::geojson_data::deployment]') }
             it { is_expected.to contain_class('profiles::uitdatabank::search_api::data_migration').that_subscribes_to('Class[profiles::uitdatabank::openaddress_data::deployment]') }
+
+            it { is_expected.to contain_class('profiles::uitdatabank::openaddress_data::index') }
+
+            it { is_expected.to contain_class('profiles::uitdatabank::openaddress_data::index').that_requires('Class[profiles::uitdatabank::search_api::deployment::container]') }
+            it { is_expected.to contain_exec('uitdatabank-openaddress-data-index').that_subscribes_to('Class[profiles::uitdatabank::openaddress_data::deployment]') }
+            it { is_expected.to contain_exec('uitdatabank-openaddress-data-index-if-schema-changed').that_subscribes_to('Class[profiles::uitdatabank::search_api::deployment::container]') }
           end
         end
       end
