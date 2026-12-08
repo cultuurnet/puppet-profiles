@@ -119,8 +119,13 @@ define profiles::media::rewrite (
         'rewrite_rule' => '^ - [E=DEFAULT_FIT:,E=FIT:fit=%1&]'
       },
       {
+        'comment'      => 'Transform parameter dpr, only forwarded when requested so Imgix keeps its default of dpr=1',
+        'rewrite_cond' => '%{QUERY_STRING} (?:^|&)dpr=([^&]+)',
+        'rewrite_rule' => '^ - [E=DPR:dpr=%1&]'
+      },
+      {
         'comment'      => 'Create forwarding rule to image service',
-        'rewrite_rule' => "^/(.*)$ ${forwardingurl}%{ENV:IMGIX_REQUEST_URI}?auto=compress&auto=format&%{ENV:WIDTH}%{ENV:HEIGHT}%{ENV:DEFAULT_FIT}%{ENV:CROP}%{ENV:RECT}%{ENV:FORMAT}%{ENV:FLIP}%{ENV:ROTATE}%{ENV:PAD}%{ENV:FIT}%{ENV:BGCOLOR}%{ENV:WATERMARK} [R=301,L]"
+        'rewrite_rule' => "^/(.*)$ ${forwardingurl}%{ENV:IMGIX_REQUEST_URI}?auto=compress&auto=format&%{ENV:WIDTH}%{ENV:HEIGHT}%{ENV:DEFAULT_FIT}%{ENV:CROP}%{ENV:RECT}%{ENV:FORMAT}%{ENV:FLIP}%{ENV:ROTATE}%{ENV:PAD}%{ENV:FIT}%{ENV:BGCOLOR}%{ENV:DPR}%{ENV:WATERMARK} [R=301,L]"
       }
     ]
   }
