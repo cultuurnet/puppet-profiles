@@ -30,6 +30,10 @@ class profiles::uitdatabank::search_api (
 
       Class['profiles::uitdatabank::openaddress_data::deployment'] ~> Exec['uitdatabank-openaddress-data-index']
       Class['profiles::uitdatabank::search_api::deployment::container'] ~> Exec['uitdatabank-openaddress-data-index-if-schema-changed']
+
+      class { 'profiles::uitdatabank::search_api::index_places':
+        subscribe => Class['profiles::uitdatabank::search_api::deployment::container']
+      }
     }
 
     if $data_migration {
