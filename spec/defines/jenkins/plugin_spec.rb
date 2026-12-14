@@ -639,7 +639,7 @@ describe 'profiles::jenkins::plugin' do
 
             it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*pipelineJob\('baz-test'\)/) }
             it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*displayName\('Baz Test'\)/) }
-            it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*authenticationToken\('tlGOY25S9NnUoqAzGp565WUHtypB6212'\)$/) }
+            it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*authenticationToken\('DfSsq48DZiFtADr9PlfhrMUnGn7siEi2'\)$/) }
             it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*url\('git@github.com:bar\/baz.git'\)$/) }
             it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*scriptPath\('Jenkinsfile.baz'\)$/) }
             it { is_expected.to contain_file('job-dsl configuration').with_content(/^\s*githubProjectUrl\('https:\/\/github.com\/bar\/baz'\)$/) }
