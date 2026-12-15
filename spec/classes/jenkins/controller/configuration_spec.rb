@@ -255,7 +255,7 @@ describe 'profiles::jenkins::controller::configuration' do
               it { is_expected.to_not contain_file('jenkins users') }
 
               it { is_expected.to contain_profiles__puppet__puppetdb__cli('jenkins').with(
-                'certificate_name' => 'jenkins-controller-production-1TxI7LtB',
+                'certificate_name' => 'jenkins-controller-production-foo',
                 'server_urls'      => 'http://localhost:8081'
               ) }
 
@@ -593,7 +593,7 @@ describe 'profiles::jenkins::controller::configuration' do
             ) }
 
             it { is_expected.to contain_profiles__puppet__puppetdb__cli('jenkins').with(
-              'certificate_name' => 'jenkins-controller-testing-30ufKqvj',
+              'certificate_name' => 'jenkins-controller-testing-bar',
               'server_urls'      => 'http://foobar.com:4567'
             ) }
 
