@@ -226,10 +226,8 @@ class profiles::jenkins::controller::configuration(
   }
 
   if $puppetdb_url {
-    $rand_string = stdlib::fqdn_rand_string(8)
-
     profiles::puppet::puppetdb::cli { 'jenkins':
-      certificate_name => "jenkins-controller-${environment}-${rand_string}",
+      certificate_name => "jenkins-controller-${environment}-${facts['hostname']}",
       server_urls      => $puppetdb_url
     }
   }
