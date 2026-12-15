@@ -22,7 +22,7 @@ class profiles::grafana (
   file { 'grafana config':
     ensure  => 'file',
     path    => '/etc/grafana/grafana.ini',
-    content => "[server]\nprotocol = http\nhttp_addr = ${service_address}\nhttp_port = ${service_port}",
+    content => "[server]\nprotocol = http\nhttp_addr = ${service_address}\nhttp_port = ${service_port}\nroot_url = https://${servername}/",
     require => Package['grafana'],
     notify  => Service['grafana-server']
   }
