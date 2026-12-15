@@ -23,9 +23,8 @@ class profiles::elasticsearch (
   # older than $index_retention_days
   Array[String]                  $index_retention_patterns            = [],
   Integer                        $index_retention_days                = 90,
-  # If set, matching indices are dumped and uploaded to this S3 bucket before being deleted
+  # If set, matching indices are snapshotted to this S3 bucket before being deleted
   Optional[String]               $archive_bucket                      = undef,
-  String                         $archive_region                      = 'eu-west-1',
   Optional[String]               $archive_access_key_id               = undef,
   Optional[String]               $archive_secret_access_key           = undef
 ) inherits ::profiles {
@@ -44,6 +43,16 @@ class profiles::elasticsearch (
                     }
   } else {
     $xpack_config = {}
+  }
+
+  # Credentials for the "archive" S3 repository the index retention script snapshots to
+  if (!empty($index_retention_patterns) and $archive_bucket) {
+    $archive_secrets = {
+                         's3.client.archive.access_key' => $archive_access_key_id,
+                         's3.client.archive.secret_key' => $archive_secret_access_key
+                       }
+  } else {
+    $archive_secrets = undef
   }
 
   $datadir       = '/var/lib/elasticsearch'
@@ -211,6 +220,7 @@ class profiles::elasticsearch (
     config            => {} + $remote_access_config + $xpack_config,
     jvm_options       => ['-XX:+IgnoreUnrecognizedVMOptions'] + [$jvm_options].flatten,
     plugins           => {} + $remote_access_plugins,
+    secrets           => $archive_secrets,
     init_defaults     => {
                            'ES_JAVA_OPTS' => "\"-Xms${initial_heap_size} -Xmx${maximum_heap_size}\""
                          },
@@ -235,20 +245,6 @@ class profiles::elasticsearch (
   }
 
   if !empty($index_retention_patterns) {
-    if $archive_bucket {
-      include profiles::elasticdump
-
-      profiles::sling::connection { 'elasticsearch-index-archive':
-        type          => 's3',
-        configuration => {
-          'bucket'            => $archive_bucket,
-          'region'            => $archive_region,
-          'access_key_id'     => $archive_access_key_id,
-          'secret_access_key' => $archive_secret_access_key,
-        },
-      }
-    }
-
     file { 'elasticsearch-index-retention':
       ensure  => 'file',
       path    => '/usr/local/bin/elasticsearch-index-retention.sh',
@@ -264,10 +260,7 @@ class profiles::elasticsearch (
       user        => 'root',
       hour        => '3',
       minute      => '0',
-      require     => $archive_bucket ? {
-        undef   => File['elasticsearch-index-retention'],
-        default => [File['elasticsearch-index-retention'], Profiles::Sling::Connection['elasticsearch-index-archive']],
-      },
+      require     => File['elasticsearch-index-retention'],
     }
   }
 

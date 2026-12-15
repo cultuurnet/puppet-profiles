@@ -466,7 +466,7 @@ describe 'profiles::elasticsearch' do
 
         it { is_expected.to contain_cron('elasticsearch-index-retention').that_requires('File[elasticsearch-index-retention]') }
 
-        it { is_expected.not_to contain_profiles__sling__connection('elasticsearch-index-archive') }
+        it { is_expected.to contain_class('elasticsearch').with_secrets(nil) }
         it { is_expected.to contain_file('elasticsearch-index-retention').with_content(/ARCHIVE_BUCKET=""/) }
       end
 
@@ -474,31 +474,22 @@ describe 'profiles::elasticsearch' do
         let(:params) { {
           'index_retention_patterns' => ['uitdatabank-search-api-app_*'],
           'archive_bucket'           => 'pbq-es-log-archive',
-          'archive_region'           => 'eu-west-1',
           'archive_access_key_id'    => 'AKIAEXAMPLE',
           'archive_secret_access_key' => 'supersecret'
         } }
 
         it { is_expected.to compile.with_all_deps }
 
-        it { is_expected.to contain_class('profiles::elasticdump') }
-
-        it { is_expected.to contain_profiles__sling__connection('elasticsearch-index-archive').with(
-          'type'          => 's3',
-          'configuration' => {
-                                'bucket'            => 'pbq-es-log-archive',
-                                'region'            => 'eu-west-1',
-                                'access_key_id'     => 'AKIAEXAMPLE',
-                                'secret_access_key' => 'supersecret'
-                              }
+        it { is_expected.to contain_class('elasticsearch').with(
+          'secrets' => {
+                         's3.client.archive.access_key' => 'AKIAEXAMPLE',
+                         's3.client.archive.secret_key' => 'supersecret'
+                       }
         ) }
 
-        it { is_expected.to contain_file('elasticsearch-index-retention').with_content(/elasticdump --input="http:\/\/localhost:9200\/\$\{index\}"/) }
-        it { is_expected.to contain_file('elasticsearch-index-retention').with_content(/--tgt-conn 'elasticsearch-index-archive'/) }
         it { is_expected.to contain_file('elasticsearch-index-retention').with_content(/ARCHIVE_BUCKET="pbq-es-log-archive"/) }
-        it { is_expected.to contain_file('elasticsearch-index-retention').with_content(%r{uploading \$\{index\} to s3://\$\{ARCHIVE_BUCKET\}/}) }
+        it { is_expected.to contain_file('elasticsearch-index-retention').with_content(%r{-X PUT "http://localhost:9200/_snapshot/\$\{REPOSITORY\}/\$\{index\}\?wait_for_completion=true"}) }
 
-        it { is_expected.to contain_cron('elasticsearch-index-retention').that_requires('Profiles::Sling::Connection[elasticsearch-index-archive]') }
         it { is_expected.to contain_cron('elasticsearch-index-retention').that_requires('File[elasticsearch-index-retention]') }
       end
 
