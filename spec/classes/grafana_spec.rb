@@ -33,7 +33,7 @@ describe 'profiles::grafana' do
         it { is_expected.to contain_file('grafana config').with(
           'ensure'  => 'file',
           'path'    => '/etc/grafana/grafana.ini',
-          'content' => "[server]\nprotocol = http\nhttp_addr = 127.0.0.1\nhttp_port = 3000"
+          'content' => "[server]\nprotocol = http\nhttp_addr = 127.0.0.1\nhttp_port = 3000\nroot_url = https://grafana.example.com/"
         ) }
 
         it { is_expected.to contain_profiles__apache__vhost__reverse_proxy('http://grafana.example.com').with(
@@ -73,7 +73,7 @@ describe 'profiles::grafana' do
         it { is_expected.to contain_file('grafana config').with(
           'ensure'  => 'file',
           'path'    => '/etc/grafana/grafana.ini',
-          'content' => "[server]\nprotocol = http\nhttp_addr = 0.0.0.0\nhttp_port = 3001"
+          'content' => "[server]\nprotocol = http\nhttp_addr = 0.0.0.0\nhttp_port = 3001\nroot_url = https://mygrafana.com/"
         ) }
 
         it { is_expected.to contain_profiles__apache__vhost__reverse_proxy('http://mygrafana.com').with(
