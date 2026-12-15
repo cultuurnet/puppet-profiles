@@ -466,7 +466,8 @@ describe 'profiles::elasticsearch' do
 
         it { is_expected.to contain_cron('elasticsearch-index-retention').that_requires('File[elasticsearch-index-retention]') }
 
-        it { is_expected.to contain_class('elasticsearch').with_secrets(nil) }
+        it { is_expected.not_to contain_exec('elasticsearch-keystore s3.client.archive.access_key') }
+        it { is_expected.not_to contain_exec('elasticsearch reload secure settings') }
         it { is_expected.to contain_file('elasticsearch-index-retention').with_content(/ARCHIVE_BUCKET=""/) }
       end
 
@@ -480,12 +481,30 @@ describe 'profiles::elasticsearch' do
 
         it { is_expected.to compile.with_all_deps }
 
-        it { is_expected.to contain_class('elasticsearch').with(
-          'secrets' => {
-                         's3.client.archive.access_key' => 'AKIAEXAMPLE',
-                         's3.client.archive.secret_key' => 'supersecret'
-                       }
+        it { is_expected.to contain_class('elasticsearch').with_secrets(nil) }
+
+        it { is_expected.to contain_exec('elasticsearch-keystore s3.client.archive.access_key').with(
+          'command'     => "printf '%s' \"${KEYSTORE_VALUE}\" | /usr/share/elasticsearch/bin/elasticsearch-keystore add --force --stdin s3.client.archive.access_key",
+          'unless'      => "/usr/share/elasticsearch/bin/elasticsearch-keystore list | grep -qx 's3.client.archive.access_key'",
+          'environment' => ['KEYSTORE_VALUE=AKIAEXAMPLE'],
+          'provider'    => 'shell'
         ) }
+
+        it { is_expected.to contain_exec('elasticsearch-keystore s3.client.archive.secret_key').with(
+          'command'     => "printf '%s' \"${KEYSTORE_VALUE}\" | /usr/share/elasticsearch/bin/elasticsearch-keystore add --force --stdin s3.client.archive.secret_key",
+          'unless'      => "/usr/share/elasticsearch/bin/elasticsearch-keystore list | grep -qx 's3.client.archive.secret_key'",
+          'environment' => ['KEYSTORE_VALUE=supersecret'],
+          'provider'    => 'shell'
+        ) }
+
+        it { is_expected.to contain_exec('elasticsearch reload secure settings').with(
+          'command'     => '/usr/bin/curl -sf -X POST http://localhost:9200/_nodes/reload_secure_settings',
+          'refreshonly' => true
+        ) }
+
+        it { is_expected.to contain_exec('elasticsearch-keystore s3.client.archive.access_key').that_requires('Class[elasticsearch]') }
+        it { is_expected.to contain_exec('elasticsearch-keystore s3.client.archive.access_key').that_notifies('Exec[elasticsearch reload secure settings]') }
+        it { is_expected.to contain_exec('elasticsearch-keystore s3.client.archive.secret_key').that_notifies('Exec[elasticsearch reload secure settings]') }
 
         it { is_expected.to contain_file('elasticsearch-index-retention').with_content(/ARCHIVE_BUCKET="pbq-es-log-archive"/) }
         it { is_expected.to contain_file('elasticsearch-index-retention').with_content(%r{-X PUT "http://localhost:9200/_snapshot/\$\{REPOSITORY\}/\$\{index\}\?wait_for_completion=true"}) }

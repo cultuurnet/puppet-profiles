@@ -45,17 +45,7 @@ class profiles::elasticsearch (
     $xpack_config = {}
   }
 
-  # Credentials for the "archive" S3 repository the index retention script snapshots to
-  if (!empty($index_retention_patterns) and $archive_bucket) {
-    $archive_secrets = {
-                         's3.client.archive.access_key' => $archive_access_key_id,
-                         's3.client.archive.secret_key' => $archive_secret_access_key
-                       }
-  } else {
-    $archive_secrets = undef
-  }
-
-  $datadir       = '/var/lib/elasticsearch'
+  $datadir      = '/var/lib/elasticsearch'
   $logdir        = '/var/log/elasticsearch'
   $log_retention = max(0, $log_retention_days - 1)
 
@@ -220,7 +210,6 @@ class profiles::elasticsearch (
     config            => {} + $remote_access_config + $xpack_config,
     jvm_options       => ['-XX:+IgnoreUnrecognizedVMOptions'] + [$jvm_options].flatten,
     plugins           => {} + $remote_access_plugins,
-    secrets           => $archive_secrets,
     init_defaults     => {
                            'ES_JAVA_OPTS' => "\"-Xms${initial_heap_size} -Xmx${maximum_heap_size}\""
                          },
@@ -245,6 +234,32 @@ class profiles::elasticsearch (
   }
 
   if !empty($index_retention_patterns) {
+    if $archive_bucket {
+      # Credentials for the "archive" S3 repository the index retention script snapshots to.
+      # Not through the module's $secrets: its keystore provider writes to /etc/elasticsearch/<instance>/,
+      # which Elasticsearch never reads. The value is passed through the environment to keep it out of logs.
+      $archive_secrets = {
+                           's3.client.archive.access_key' => $archive_access_key_id,
+                           's3.client.archive.secret_key' => $archive_secret_access_key
+                         }
+
+      $archive_secrets.each |$setting, $value| {
+        exec { "elasticsearch-keystore ${setting}":
+          command     => "printf '%s' \"\${KEYSTORE_VALUE}\" | /usr/share/elasticsearch/bin/elasticsearch-keystore add --force --stdin ${setting}",
+          unless      => "/usr/share/elasticsearch/bin/elasticsearch-keystore list | grep -qx '${setting}'",
+          environment => ["KEYSTORE_VALUE=${value}"],
+          provider    => 'shell',
+          require     => Class['elasticsearch'],
+          notify      => Exec['elasticsearch reload secure settings']
+        }
+      }
+
+      exec { 'elasticsearch reload secure settings':
+        command     => '/usr/bin/curl -sf -X POST http://localhost:9200/_nodes/reload_secure_settings',
+        refreshonly => true
+      }
+    }
+
     file { 'elasticsearch-index-retention':
       ensure  => 'file',
       path    => '/usr/local/bin/elasticsearch-index-retention.sh',
