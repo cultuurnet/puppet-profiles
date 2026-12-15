@@ -227,7 +227,7 @@ class profiles::jenkins::controller::configuration(
 
   if $puppetdb_url {
     profiles::puppet::puppetdb::cli { 'jenkins':
-      certificate_name => "jenkins-controller-${environment}-${facts['hostname']}",
+      certificate_name => "jenkins-controller-${environment}-${facts['networking']['hostname']}",
       server_urls      => $puppetdb_url
     }
   }
