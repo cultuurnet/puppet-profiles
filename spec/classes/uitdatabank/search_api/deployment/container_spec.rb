@@ -110,6 +110,15 @@ describe 'profiles::uitdatabank::search_api::deployment::container' do
               'minute'      => '0'
             ) }
 
+            it { is_expected.to contain_file('uitdatabank-search-api-compose-wrapper').with(
+              'ensure'  => 'file',
+              'path'    => '/usr/local/bin/search-api',
+              'content' => "#!/bin/sh\nexec /usr/bin/docker compose -f /etc/uitdatabank-search-api/docker-compose.yml \"$@\"\n",
+              'owner'   => 'root',
+              'group'   => 'root',
+              'mode'    => '0755'
+            ) }
+
             it { is_expected.to contain_file('uitdatabank-search-api-fpm-pool').that_notifies('Exec[uitdatabank-search-api-fpm-pool-reload]') }
             it { is_expected.to contain_file('uitdatabank-search-api-fpm-pool').that_comes_before('Docker_compose[uitdatabank-search-api]') }
             it { is_expected.to contain_exec('uitdatabank-search-api-fpm-pool-reload').that_requires('Docker_compose[uitdatabank-search-api]') }
@@ -118,6 +127,7 @@ describe 'profiles::uitdatabank::search_api::deployment::container' do
             it { is_expected.to contain_exec('uitdatabank-search-api-nginx-reload').that_requires('Docker_compose[uitdatabank-search-api]') }
             it { is_expected.to contain_file('uitdatabank-search-api-docker-compose').that_notifies('Docker_compose[uitdatabank-search-api]') }
             it { is_expected.to contain_cron('uitdatabank-search-api-reindex-permanent').that_requires('Docker_compose[uitdatabank-search-api]') }
+            it { is_expected.to contain_file('uitdatabank-search-api-compose-wrapper').that_requires('File[uitdatabank-search-api-docker-compose]') }
           end
         end
       end

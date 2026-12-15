@@ -71,4 +71,16 @@ class profiles::uitdatabank::search_api::deployment::container (
     minute      => '0',
     require     => Docker_compose['uitdatabank-search-api'],
   }
+
+  # Shortcut for running any docker compose subcommand against this project
+  # without typing the compose file path, e.g. `search-api exec search-api bash`
+  file { 'uitdatabank-search-api-compose-wrapper':
+    ensure  => 'file',
+    path    => '/usr/local/bin/search-api',
+    content => "#!/bin/sh\nexec /usr/bin/docker compose -f ${config_dir}/docker-compose.yml \"\$@\"\n",
+    owner   => 'root',
+    group   => 'root',
+    mode    => '0755',
+    require => File['uitdatabank-search-api-docker-compose'],
+  }
 }
