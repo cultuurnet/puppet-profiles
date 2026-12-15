@@ -148,7 +148,8 @@ class profiles::jenkins::controller::configuration(
     notify        => Class['profiles::jenkins::controller::configuration::reload']
   }
 
-  if $kubernetes_credentials_id != undef {
+  if $kubernetes_credentials_id {
+    $kubeconfig_dir         = '/var/lib/jenkins/.kube'
     $kubeconfig_credentials = $plain_credentials.filter |$credential| {
       $credential['type'] == 'file' and $credential['id'] == $kubernetes_credentials_id
     }
@@ -157,13 +158,14 @@ class profiles::jenkins::controller::configuration(
     }
 
     # Fabric8 can rerun the kubeconfig exec command on watch reconnect when it can reread the file.
-    $kubeconfig_dir = '/var/lib/jenkins/.kube'
+
     file { $kubeconfig_dir:
       ensure => directory,
       owner  => 'jenkins',
       group  => 'jenkins',
-      mode   => '0700',
+      mode   => '0700'
     }
+
     file { "${kubeconfig_dir}/config":
       ensure    => file,
       owner     => 'jenkins',
@@ -172,14 +174,14 @@ class profiles::jenkins::controller::configuration(
       content   => Sensitive($kubeconfig_credentials[0]['content']),
       show_diff => false,
       require   => File[$kubeconfig_dir],
-      before    => Profiles::Jenkins::Plugin['kubernetes'],
+      before    => Profiles::Jenkins::Plugin['kubernetes']
     }
   }
 
   profiles::jenkins::plugin { 'kubernetes':
     configuration => {
-      'jnlp_image' => $kubernetes_jnlp_image,
-    },
+                       'jnlp_image' => $kubernetes_jnlp_image
+                     },
     notify        => Class['profiles::jenkins::controller::configuration::reload']
   }
 
@@ -224,8 +226,10 @@ class profiles::jenkins::controller::configuration(
   }
 
   if $puppetdb_url {
+    $rand_string = stdlib::fqdn_rand_string(8)
+
     profiles::puppet::puppetdb::cli { 'jenkins':
-      certificate_name => "jenkins-controller-${environment}",
+      certificate_name => "jenkins-controller-${environment}-${rand_string}",
       server_urls      => $puppetdb_url
     }
   }
