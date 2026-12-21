@@ -94,6 +94,10 @@ describe 'profiles::uitpas::api' do
               'serveraliases' => []
             ) }
 
+            it { is_expected.to contain_concat__fragment('uitpas.example.com_80-directories').with_content(
+              %r{#{Regexp.escape('<LocationMatch "^/(openapi|cron|bootstrap)([./;]|$)">')}\s+Require all denied\s+</LocationMatch>}
+            ) }
+
             it { is_expected.to contain_mysql_database('uitpas_api').with(
               'charset' => 'utf8mb4',
               'collate' => 'utf8mb4_unicode_ci'
