@@ -45,8 +45,13 @@ class profiles::uitpas::api (
   }
 
   profiles::apache::vhost::reverse_proxy { "http://${servername}":
-    destination   => "http://127.0.0.1:${glassfish_domain_http_port}/uitid/rest/",
-    serveraliases => $serveraliases,
+    destination            => "http://127.0.0.1:${glassfish_domain_http_port}/uitid/rest/",
+    serveraliases          => $serveraliases,
+    additional_directories => [{
+      path     => '^/(openapi|cron|bootstrap)([./;]|$)',
+      provider => 'locationmatch',
+      require  => 'all denied',
+    }],
   }
 
   if $database_host == '127.0.0.1' {

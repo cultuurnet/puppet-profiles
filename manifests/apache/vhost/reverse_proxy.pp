@@ -13,7 +13,8 @@ define profiles::apache::vhost::reverse_proxy (
   Variant[String, Array[String]] $headers               = [],
   Variant[Hash, Array[Hash]]     $aliases               = [],
   String                         $access_log_format     = 'extended_json',
-  Variant[Hash, Array[Hash]]     $additional_rewrites   = []
+  Variant[Hash, Array[Hash]]     $additional_rewrites   = [],
+  Array[Hash]                    $additional_directories = []
 ) {
 
   include ::profiles
@@ -118,7 +119,7 @@ define profiles::apache::vhost::reverse_proxy (
     docroot               => '/var/www/html',
     manage_docroot        => false,
     access_log_format     => $access_log_format,
-    directories           => $openid_connect_directories,
+    directories           => $openid_connect_directories + $additional_directories,
     auth_oidc             => $auth_openid_connect,
     oidc_settings         => $openid_connect_settings,
     setenvif              => $profiles::apache::defaults::setenvif,
